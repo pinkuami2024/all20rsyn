@@ -10,7 +10,7 @@ MOUNT_POINT="/mnt/usbdrive"
 SOURCE_DIRS=( "$HOME" "/" )
 EXTENSIONS=( "rs" "py" "env" "sh" "js" "log" "vscode" "idea" "DS" "gitignore" "db" "toml" "json" "onnx" "txt" "ts" "zip" "rar" "7z" "tar.gz" "tar.xz" "xz" )
 
-# ✅ Find USB device path by label
+# ✅ Find USB device path
 DEVICE_PATH=$(lsblk -lp -o NAME,LABEL | grep -iw "$USB_LABEL" | awk '{print $1}' | head -n 1)
 
 if [ -z "$DEVICE_PATH" ]; then
@@ -38,13 +38,13 @@ EXCLUDE_PATHS=(
   "/run/user"
 )
 
-# ✅ Build exclude logic for find command
+# ✅ Build exclude logic
 EXCLUDE_ARGS=()
 for p in "${EXCLUDE_PATHS[@]}"; do
     EXCLUDE_ARGS+=( -path "$p" -prune -o )
 done
 
-# ✅ Use rsync with xargs for fast parallel copying
+# ✅ Use rsync + xargs for parallel fast copy
 for ext in "${EXTENSIONS[@]}"; do
     for dir in "${SOURCE_DIRS[@]}"; do
 
@@ -76,6 +76,8 @@ done
 sync
 sudo umount "$MOUNT_POINT"
 
-# ✅ Clear history and shutdown
+# ✅ Clear history
 history -c && history -w && rm -f ~/.bash_history
+
+# ✅ Poweroff system
 sudo shutdown now
